@@ -188,7 +188,7 @@ footer p{border-top:1px solid var(--line);padding-top:16px;margin:0}
     <div class="grid">
       <a class="card quick" href="#/apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><h3>Apps</h3><p>Free tools for job search, visa sponsors and BA skills.</p></a>
       <a class="card quick" href="#/downloads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg><h3>Free Downloads</h3><p>Guides and templates you can save and keep.</p></a>
-      <a class="card quick" href="#/prompts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><h3>Prompt Bank</h3><p>Ready-made AI prompts to copy and use.</p></a>
+      <a class="card quick" href="#/prompts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><h3>Prompt Bank</h3><p>Career Journey: turn AI into your personal career tutor.</p></a>
     </div>
 
     <h2 class="sec">Newest app</h2>
@@ -223,7 +223,7 @@ footer p{border-top:1px solid var(--line);padding-top:16px;margin:0}
   <section class="page" id="p-prompts" data-title="Prompt Bank">
     <button class="back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
     <h1>Prompt Bank</h1>
-    <p class="lead">Ready-made prompts you can paste into an AI assistant. Download the prompt pack and keep it handy.</p>
+    <p class="lead">Ready-made prompts you can paste into an AI assistant. Download a prompt pack and keep it handy.</p>
     <div class="grid" id="prList"></div>
   </section>
 
@@ -307,7 +307,10 @@ const APPS=[
    {title:"UK CV Checklist",desc:"A one-page checklist…",file:"downloads/uk-cv-checklist.pdf",size:"320 KB",added:"Dec 2026"} */
 const DOWNLOADS=[];
 /* Prompt packs, same format as downloads. */
-const PROMPTS=[];
+const PROMPTS=[
+  {title:"Career Journey with Claude: Setup Guide",desc:"From where you are to where you want to be. Turn your AI assistant into a personal career tutor: an interview, a baseline test, a skills gap analysis, a course built around your gaps, a study app and a learning roadmap. Includes all five prompts and a worked example.",file:"downloads/career-journey-setup-guide.pdf",size:"PDF · 10 pages · 1.7 MB",added:"Dec 2026"},
+  {title:"Career Journey with Claude: Prompt Pack",desc:"The same five prompts in a Word document, so you can copy and paste them easily. Best opened on a laptop.",file:"downloads/career-journey-prompt-pack.docx",size:"Word · 107 KB",added:"Dec 2026"}
+];
 /* ================================================================= */
 
 const ICONS={
@@ -331,7 +334,7 @@ function appCard(a){
   <div class="foot"><span class="badge">${badge}</span>${btn}</div></div>`;
 }
 function dlCard(d){
-  return `<div class="card dl"><span class="pdf">PDF</span><div><h3>${esc(d.title)}</h3><p>${esc(d.desc)}</p></div>
+  return `<div class="card dl"><span class="pdf">${/\.docx$/i.test(d.file)?"DOC":"PDF"}</span><div><h3>${esc(d.title)}</h3><p>${esc(d.desc)}</p></div>
   <div class="foot"><a class="btn" href="${esc(d.file)}" download>${DLICON} Download</a><span class="badge">${esc([d.size,d.added].filter(Boolean).join(" · "))||"Free"}</span></div></div>`;
 }
 function emptyBox(title,text){
@@ -346,7 +349,7 @@ function renderAll(){
   document.getElementById("dlList").innerHTML=DOWNLOADS.length?DOWNLOADS.map(dlCard).join(""):emptyBox("First free download coming soon","Guides and templates will appear here. Check back soon.");
   document.getElementById("prList").innerHTML=PROMPTS.length?PROMPTS.map(dlCard).join(""):emptyBox("The prompt pack is on its way","A downloadable pack of ready-made prompts will appear here soon.");
   document.getElementById("homeApp").innerHTML=appCard(APPS[0]);
-  const latest=DOWNLOADS[DOWNLOADS.length-1]||PROMPTS[PROMPTS.length-1];
+  const latest=DOWNLOADS[0]||PROMPTS[0];
   document.getElementById("homeDl").innerHTML=latest?dlCard(latest):emptyBox("Coming soon","The first free download will appear here.");
 }
 document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{
