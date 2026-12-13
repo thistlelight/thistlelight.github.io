@@ -3,96 +3,399 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thistlelight · Small apps that light the way</title>
-<meta name="description" content="Thistlelight: free, simple apps that help you check before you act.">
+<title>Thistlelight · Small, free apps that help you check before you act</title>
+<meta name="description" content="Thistlelight: free, simple apps, downloads and prompts that help you check before you act.">
+<meta property="og:title" content="Thistlelight">
+<meta property="og:description" content="Small, free apps, downloads and prompts that help you check before you act.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /*
 VOICE: calm, warm, trustworthy; a small studio of helpful tools.
 IDEA: a thistle catching morning light: Scotland's flower as a lamp.
-PICTURE: a drawn thistle glowing at the top of the page, then one card per app.
+LAYOUT: Atlas pattern. Side menu (name + tagline on top, Settings at the bottom), one page at a time.
 COLOUR and TYPE: deep heather purple, thistle mauve, warm dawn gold; Fraunces titles, Public Sans text.
-LAYOUT: one calm column, hero then app cards then a short note and disclaimer.
 */
-:root{color-scheme:light dark;--bg:light-dark(#faf7fc,#130d18);--ink:light-dark(#1f1428,#f1eaf6);--muted:light-dark(#62536d,#b7a8c3);--card:light-dark(#ffffff,#1d1424);--line:light-dark(#e7dff0,#33263d);--heather:#3b1f4f;--mauve:#9b6bbf;--gold:#e8b94a}
+:root{
+  --bg:#faf7fc;--ink:#1f1428;--muted:#62536d;--card:#fff;--line:#e7dff0;--soft:#f2ebf8;
+  --side:#fff;--accent:#3b1f4f;--accent2:#9b6bbf;--btn:#3b1f4f;--btnink:#fff;--gold:#c99520;
+  --hero1:#5a2f78;--hero2:#3b1f4f;--hero3:#24122f;color-scheme:light;
+}
+:root[data-theme=dark]{--bg:#130d18;--ink:#f1eaf6;--muted:#b7a8c3;--card:#1d1424;--line:#33263d;--soft:#241a2c;--side:#18111e;--accent:#d5b0f0;--accent2:#c58fe6;--btn:#c58fe6;--btnink:#1b0f24;--gold:#e8b94a;color-scheme:dark}
+:root[data-theme=ocean]{--bg:#f3f8fb;--ink:#0f2433;--muted:#4c6576;--card:#fff;--line:#d8e6ee;--soft:#e6f1f7;--side:#fff;--accent:#0f4c6e;--accent2:#2a86b5;--btn:#0f4c6e;--btnink:#fff;--gold:#b7841b;--hero1:#1d6a94;--hero2:#0f4c6e;--hero3:#082c42}
+:root[data-theme=forest]{--bg:#f4f8f3;--ink:#16261a;--muted:#536657;--card:#fff;--line:#dbe7dc;--soft:#e8f1e8;--side:#fff;--accent:#1f5a3a;--accent2:#3f8f5f;--btn:#1f5a3a;--btnink:#fff;--gold:#a87a14;--hero1:#2f7a50;--hero2:#1f5a3a;--hero3:#10331f}
+:root[data-theme=sunset]{--bg:#fdf6f1;--ink:#2e1810;--muted:#74584b;--card:#fff;--line:#f0dfd3;--soft:#fbebe0;--side:#fff;--accent:#9a3b1e;--accent2:#d0683c;--btn:#9a3b1e;--btnink:#fff;--gold:#b77a10;--hero1:#c0532b;--hero2:#9a3b1e;--hero3:#5b1f0d}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Public Sans",system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
-.hero{background:radial-gradient(120% 90% at 50% 0%,#5a2f78 0%,var(--heather) 55%,#24122f 100%);color:#fff;padding:clamp(36px,7vw,80px) max(5vw,18px) clamp(40px,6vw,72px);text-align:center;position:relative;overflow:hidden}
-.hero svg{width:min(220px,48vw);height:auto;display:block;margin:0 auto 10px}
+button{font:inherit;color:inherit}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.15}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* Side menu */
+.side{position:fixed;inset:0 auto 0 0;width:270px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:30;transition:transform .25s}
+.brand{display:flex;gap:12px;align-items:center;padding:22px 20px 18px;text-decoration:none;border-bottom:1px solid var(--line)}
+.brand svg{width:44px;height:48px;flex:none}
+.brand b{display:block;font-family:Fraunces,Georgia,serif;font-size:22px;line-height:1.1}
+.brand small{display:block;color:var(--muted);font-size:13px;line-height:1.35;margin-top:3px}
+nav{display:flex;flex-direction:column;gap:2px;padding:12px 10px;flex:1;overflow:auto}
+nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;text-decoration:none;font-weight:600;color:var(--muted);min-height:46px}
+nav a svg{width:22px;height:22px;flex:none}
+nav a:hover{background:var(--soft);color:var(--ink)}
+nav a[aria-current=page]{background:var(--soft);color:var(--accent)}
+nav .sep{border-top:1px solid var(--line);margin:8px 6px}
+nav .bottom{margin-top:auto}
+
+/* Top bar (phones) */
+.top{display:none;position:sticky;top:0;z-index:20;background:var(--side);border-bottom:1px solid var(--line);align-items:center;gap:8px;padding:8px 10px;min-height:58px}
+.top h2{margin:0;font-size:19px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;min-height:44px;cursor:pointer;font-weight:600;font-size:15px}
+.iconbtn svg{width:20px;height:20px}
+.scrim{display:none}
+
+/* Main */
+main{margin-left:270px;min-height:100vh;display:flex;flex-direction:column}
+.page{display:none;width:100%;max-width:900px;margin:0 auto;padding:clamp(22px,4vw,44px) clamp(16px,4vw,40px) 30px;flex:1}
+.page.on{display:block}
+.back{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--muted);font-weight:600;cursor:pointer;padding:6px 0;margin-bottom:6px;min-height:44px}
+.back svg{width:18px;height:18px}
+.page>h1{font-size:clamp(30px,5vw,42px);margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 24px;max-width:60ch}
+h2.sec{font-size:24px;margin:34px 0 14px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 90% at 50% 0%,var(--hero1) 0%,var(--hero2) 55%,var(--hero3) 100%);color:#fff;border-radius:26px;padding:clamp(28px,5vw,52px) clamp(20px,4vw,44px);text-align:center;overflow:hidden}
+.hero svg{width:min(160px,40vw);height:auto;display:block;margin:0 auto 6px}
 .glow{animation:glow 4s ease-in-out infinite}
-@keyframes glow{50%{opacity:.6}}
+@keyframes glow{50%{opacity:.55}}
 @media(prefers-reduced-motion:reduce){.glow{animation:none}}
-h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(40px,8vw,64px);line-height:1.05;margin:0}
-.hero p{margin:12px auto 0;max-width:34ch;font-size:clamp(17px,2.4vw,20px);opacity:.9}
-main{max-width:820px;margin:0 auto;padding:clamp(28px,5vw,56px) max(5vw,16px) 40px}
-h2{font-family:Fraunces,Georgia,serif;font-size:28px;margin:0 0 16px}
-.app{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px 18px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;text-decoration:none;box-shadow:0 2px 10px rgba(40,10,60,.06);transition:transform .15s,box-shadow .15s}
-.app:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(40,10,60,.12)}
-.app:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.icon{width:72px;height:72px;border-radius:18px;background:#4a1121;display:grid;place-items:center}
-.icon svg{width:44px;height:44px}
-.app h3{margin:0;font-size:21px}
-.app .tag{color:var(--mauve);font-weight:600;font-size:15px}
-.app p{margin:4px 0 0;color:var(--muted);font-size:16px}
-.app .go{grid-column:1/-1;display:inline-flex;justify-self:start;align-items:center;gap:6px;background:var(--heather);color:#fff;font-weight:600;border-radius:12px;padding:10px 18px;min-height:44px}
-:root[data-theme=dark] .app .go,.dk .app .go{background:var(--mauve)}
-.soon{margin-top:14px;border:1.5px dashed var(--line);border-radius:20px;padding:18px 20px;color:var(--muted);text-align:center}
-.note{margin-top:36px;padding:20px;border-radius:18px;background:light-dark(#f2ebf8,#1d1424);border:1px solid var(--line)}
-.note b{color:var(--ink)}
-footer{max-width:820px;margin:0 auto;padding:0 max(5vw,16px) 40px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:18px}
-.badge{display:inline-block;margin-top:8px;font-size:13px;font-weight:600;color:var(--muted);background:light-dark(#f2ebf8,#2a1f33);border-radius:99px;padding:3px 10px}
-.list{display:grid;gap:14px}
-@media(max-width:520px){.app{grid-template-columns:56px minmax(0,1fr)}.icon{width:56px;height:56px;border-radius:14px}.icon svg{width:34px;height:34px}}
+.hero h1{font-size:clamp(38px,7vw,58px);margin:0}
+.hero p{margin:10px auto 0;max-width:36ch;font-size:clamp(17px,2.3vw,20px);opacity:.92}
+
+/* Cards */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 2px 10px rgba(40,10,60,.05)}
+a.card{text-decoration:none;display:block;transition:transform .15s,box-shadow .15s}
+a.card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(40,10,60,.1)}
+.quick svg{width:30px;height:30px;color:var(--accent2)}
+.quick h3{margin:8px 0 2px;font-size:20px}
+.quick p{margin:0;color:var(--muted);font-size:15px}
+.apps{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.app{display:grid;grid-template-columns:60px minmax(0,1fr);gap:14px 16px;align-content:start}
+.icon{width:60px;height:60px;border-radius:16px;display:grid;place-items:center}
+.icon svg{width:36px;height:36px}
+.app h3{margin:2px 0 0;font-size:20px}
+.tag{color:var(--accent2);font-weight:600;font-size:15px}
+.app p{margin:6px 0 0;color:var(--muted);font-size:15.5px}
+.app .foot{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.badge{display:inline-block;font-size:13px;font-weight:600;color:var(--muted);background:var(--soft);border-radius:99px;padding:3px 10px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--btn);color:var(--btnink);font-weight:600;border-radius:12px;padding:10px 18px;min-height:44px;text-decoration:none;border:0;cursor:pointer}
+.btn svg{width:18px;height:18px}
+.btn.ghost{background:var(--soft);color:var(--muted);cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 16px;min-height:42px;cursor:pointer;font-weight:600;font-size:15px;color:var(--muted)}
+.chip[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.empty{border:1.5px dashed var(--line);border-radius:20px;padding:30px 22px;text-align:center;color:var(--muted)}
+.empty svg{width:44px;height:44px;color:var(--accent2)}
+.empty h3{color:var(--ink);margin:8px 0 4px;font-size:21px}
+.empty p{margin:0 auto;max-width:44ch}
+.dl{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px 16px;align-items:center}
+.dl .pdf{width:52px;height:60px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--accent)}
+.dl h3{margin:0;font-size:19px}
+.dl p{margin:2px 0 0;color:var(--muted);font-size:15px}
+.dl .foot{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note{padding:20px;border-radius:18px;background:var(--soft);border:1px solid var(--line)}
+
+/* About */
+.profile{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.profile img{width:150px;height:150px;border-radius:50%;object-fit:cover;border:3px solid var(--accent2);flex:none}
+.profile h2{margin:0 0 6px;font-size:28px}
+.profile ul{margin:0;padding:0;list-style:none;color:var(--muted)}
+.profile li{padding:2px 0}
+.profile li::before{content:"✦ ";color:var(--gold)}
+
+/* Guide + settings */
+.guide h3{margin:22px 0 6px;font-size:20px}
+.guide p,.guide li{color:var(--muted)}
+details{border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--card);margin-bottom:10px}
+summary{font-weight:600;cursor:pointer}
+.themes{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.theme{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px;cursor:pointer;text-align:left;font-weight:600;min-height:64px}
+.theme i{display:flex;gap:4px;margin-bottom:8px}
+.theme i b{width:20px;height:20px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.1)}
+.theme[aria-pressed=true]{border-color:var(--accent2);box-shadow:0 0 0 3px var(--soft)}
+
+footer{max-width:900px;width:100%;margin:0 auto;padding:18px clamp(16px,4vw,40px) 34px;color:var(--muted);font-size:13.5px}
+footer p{border-top:1px solid var(--line);padding-top:16px;margin:0}
+
+@media(max-width:860px){
+  .side{transform:translateX(-100%)}
+  body.menu .side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.25)}
+  body.menu .scrim{display:block;position:fixed;inset:0;background:rgba(10,4,16,.45);z-index:25}
+  .top{display:flex}
+  main{margin-left:0}
+  .page .back,.page.on .back{display:none}
+}
 </style>
 </head>
 <body>
-<header class="hero">
-  <svg viewBox="0 0 200 220" aria-hidden="true">
-    <defs><radialGradient id="g" cx="50%" cy="38%" r="50%"><stop offset="0" stop-color="#e8b94a" stop-opacity=".75"/><stop offset="1" stop-color="#e8b94a" stop-opacity="0"/></radialGradient></defs>
-    <circle class="glow" cx="100" cy="78" r="78" fill="url(#g)"/>
-    <path d="M100 118 C100 150 98 180 100 214" stroke="#7fae6a" stroke-width="6" fill="none" stroke-linecap="round"/>
-    <path d="M100 168 C78 158 62 162 46 150 C62 148 72 140 84 146 C78 134 82 124 92 120 C92 134 98 146 100 160Z" fill="#6f9d5c"/>
-    <path d="M100 184 C122 172 140 176 156 164 C140 162 130 154 118 160 C124 148 120 138 110 134 C110 148 104 162 100 176Z" fill="#6f9d5c"/>
-    <path d="M70 112 Q100 140 130 112 Q126 92 100 92 Q74 92 70 112Z" fill="#7fae6a"/>
-    <g stroke="#7fae6a" stroke-width="3" stroke-linecap="round"><path d="M74 104 L66 98"/><path d="M126 104 L134 98"/><path d="M84 118 L78 124"/><path d="M116 118 L122 124"/></g>
-    <g fill="#c58fe6"><path d="M78 92 C74 66 80 40 88 22 C92 46 92 70 90 92Z"/><path d="M90 92 C90 60 96 34 100 14 C104 34 110 60 110 92Z"/><path d="M110 92 C108 70 108 46 112 22 C120 40 126 66 122 92Z"/><path d="M70 94 C62 74 62 54 66 38 C74 54 80 74 82 94Z"/><path d="M118 94 C120 74 126 54 134 38 C138 54 138 74 130 94Z"/></g>
-    <path d="M70 94 Q100 104 130 94" stroke="#8f5cb8" stroke-width="4" fill="none"/>
-  </svg>
-  <h1>Thistlelight</h1>
-  <p>Small, free apps that help you check before you act.</p>
-</header>
+
+<aside class="side" id="side" aria-label="Main menu">
+  <a class="brand" href="#/home">
+    <svg viewBox="0 0 200 220" aria-hidden="true"><path d="M100 118 C100 150 98 180 100 214" stroke="#7fae6a" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M70 112 Q100 140 130 112 Q126 92 100 92 Q74 92 70 112Z" fill="#7fae6a"/><g fill="#a86fd3"><path d="M78 92 C74 66 80 40 88 22 C92 46 92 70 90 92Z"/><path d="M90 92 C90 60 96 34 100 14 C104 34 110 60 110 92Z"/><path d="M110 92 C108 70 108 46 112 22 C120 40 126 66 122 92Z"/><path d="M70 94 C62 74 62 54 66 38 C74 54 80 74 82 94Z"/><path d="M118 94 C120 74 126 54 134 38 C138 54 138 74 130 94Z"/></g></svg>
+    <span><b>Thistlelight</b><small>Small, free apps that help you check before you act.</small></span>
+  </a>
+  <nav id="nav">
+    <a href="#/home" data-p="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>Home</a>
+    <a href="#/apps" data-p="apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Apps</a>
+    <a href="#/downloads" data-p="downloads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>Free Downloads</a>
+    <a href="#/prompts" data-p="prompts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>Prompt Bank</a>
+    <a href="#/about" data-p="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>About</a>
+    <a href="#/guide" data-p="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/></svg>How to Guide</a>
+    <div class="bottom"><div class="sep"></div>
+    <a href="#/settings" data-p="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Settings</a></div>
+  </nav>
+</aside>
+<div class="scrim" id="scrim"></div>
+
 <main>
-  <h2>Apps</h2>
-  <div class="list">
-  <a class="app" href="/sponsorscope/">
-    <span class="icon"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#e2c169" stroke-width="2.5"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#e2c169" stroke-width="1.2" stroke-dasharray="2 2"/><path d="M11 16.5l3.3 3.3L21.5 12" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-    <span><h3>SponsorScope UK</h3><span class="tag">Check before you apply.</span>
-    <p>Search the official UK register of licensed visa sponsors. See each employer’s rating and visa routes, check a whole list at once, and keep a shortlist. Updated every working day.</p>
-    <span class="badge">Free · no sign-in</span></span>
-    <span class="go">Open SponsorScope UK →</span>
-  </a>
-  <a class="app" href="https://claude.ai/artifact/CbxBVqdQf3XfkQ6w4CyQbH" target="_blank" rel="noopener">
-    <span class="icon" style="background:#123a5c"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 15.5 27 6l-6 20-6.5-6.5L4 15.5Z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M14.5 19.5 27 6" stroke="#e8b94a" stroke-width="2.4" stroke-linecap="round"/></svg></span>
-    <span><h3>JobPilot UK</h3><span class="tag">Your job search co-pilot.</span>
-    <p>An AI helper for your UK job search. Save your searches, turn a job’s requirements into a checklist, and see your strengths for each role.</p>
-    <span class="badge">Opens in Claude · free Claude account for AI and saving</span></span>
-    <span class="go">Open JobPilot UK ↗</span>
-  </a>
-  <a class="app" href="https://claude.ai/artifact/AZGAhjeZyvhSzEj2e5izoc" target="_blank" rel="noopener">
-    <span class="icon" style="background:#1f5a3a"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28V5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M8 6h16l-4 5 4 5H8" fill="#e8b94a" stroke="#e8b94a" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
-    <span><h3>BA Sprint Quest</h3><span class="tag">Level up your BA skills.</span>
-    <p>Practise business analysis and product owner skills with real-world scenario questions, an AI helper, and a leaderboard.</p>
-    <span class="badge">Opens in Claude · free Claude account for AI and saving</span></span>
-    <span class="go">Open BA Sprint Quest ↗</span>
-  </a>
+  <div class="top">
+    <button class="iconbtn" id="menuBtn" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+    <h2 id="topTitle">Home</h2>
+    <button class="iconbtn" id="topBack" aria-label="Back" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
   </div>
-  <div class="soon">More apps coming soon.</div>
-  <div class="note"><b>How these apps are made.</b> Each app is designed by a person and built with AI, with a human in the loop at every step: the requirements, the testing and every decision.</div>
+
+  <!-- HOME -->
+  <section class="page" id="p-home" data-title="Home">
+    <div class="hero">
+      <svg viewBox="0 0 200 220" aria-hidden="true">
+        <defs><radialGradient id="g" cx="50%" cy="38%" r="50%"><stop offset="0" stop-color="#e8b94a" stop-opacity=".75"/><stop offset="1" stop-color="#e8b94a" stop-opacity="0"/></radialGradient></defs>
+        <circle class="glow" cx="100" cy="78" r="78" fill="url(#g)"/>
+        <path d="M100 118 C100 150 98 180 100 214" stroke="#7fae6a" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M100 168 C78 158 62 162 46 150 C62 148 72 140 84 146 C78 134 82 124 92 120 C92 134 98 146 100 160Z" fill="#6f9d5c"/>
+        <path d="M100 184 C122 172 140 176 156 164 C140 162 130 154 118 160 C124 148 120 138 110 134 C110 148 104 162 100 176Z" fill="#6f9d5c"/>
+        <path d="M70 112 Q100 140 130 112 Q126 92 100 92 Q74 92 70 112Z" fill="#7fae6a"/>
+        <g fill="#c58fe6"><path d="M78 92 C74 66 80 40 88 22 C92 46 92 70 90 92Z"/><path d="M90 92 C90 60 96 34 100 14 C104 34 110 60 110 92Z"/><path d="M110 92 C108 70 108 46 112 22 C120 40 126 66 122 92Z"/><path d="M70 94 C62 74 62 54 66 38 C74 54 80 74 82 94Z"/><path d="M118 94 C120 74 126 54 134 38 C138 54 138 74 130 94Z"/></g>
+        <path d="M70 94 Q100 104 130 94" stroke="#8f5cb8" stroke-width="4" fill="none"/>
+      </svg>
+      <h1>Thistlelight</h1>
+      <p>Small, free apps, downloads and prompts that help you check before you act.</p>
+    </div>
+
+    <h2 class="sec">Where would you like to go?</h2>
+    <div class="grid">
+      <a class="card quick" href="#/apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><h3>Apps</h3><p>Free tools for job search, visa sponsors and BA skills.</p></a>
+      <a class="card quick" href="#/downloads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg><h3>Free Downloads</h3><p>Guides and templates you can save and keep.</p></a>
+      <a class="card quick" href="#/prompts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><h3>Prompt Bank</h3><p>Ready-made AI prompts to copy and use.</p></a>
+    </div>
+
+    <h2 class="sec">Newest app</h2>
+    <div id="homeApp"></div>
+
+    <h2 class="sec">Newest download</h2>
+    <div id="homeDl"></div>
+  </section>
+
+  <!-- APPS -->
+  <section class="page" id="p-apps" data-title="Apps">
+    <button class="back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
+    <h1>Apps</h1>
+    <p class="lead">Every app here is free. Some open straight away in your browser. Others open in Claude, where a free Claude account lets the AI help you and saves your work.</p>
+    <div class="chips" role="group" aria-label="Filter apps">
+      <button class="chip" data-f="all" aria-pressed="true">All</button>
+      <button class="chip" data-f="web" aria-pressed="false">Open to everyone</button>
+      <button class="chip" data-f="claude" aria-pressed="false">Opens in Claude</button>
+    </div>
+    <div class="grid apps" id="appList"></div>
+  </section>
+
+  <!-- DOWNLOADS -->
+  <section class="page" id="p-downloads" data-title="Free Downloads">
+    <button class="back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
+    <h1>Free Downloads</h1>
+    <p class="lead">Guides, checklists and templates. Tap Download to save one to your phone or laptop. No sign-up needed.</p>
+    <div class="grid" id="dlList"></div>
+  </section>
+
+  <!-- PROMPT BANK -->
+  <section class="page" id="p-prompts" data-title="Prompt Bank">
+    <button class="back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
+    <h1>Prompt Bank</h1>
+    <p class="lead">Ready-made prompts you can paste into an AI assistant. Download the prompt pack and keep it handy.</p>
+    <div class="grid" id="prList"></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="page" id="p-about" data-title="About">
+    <button class="back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
+    <h1>About</h1>
+    <p class="lead">Thistlelight is a small studio of free tools, named after Scotland's flower catching the morning light.</p>
+    <div class="card profile">
+      <img src="assets/abolaji.jpg" alt="Abolaji, Tech BA" width="150" height="150">
+      <div>
+        <h2>Abolaji, Tech BA</h2>
+        <ul><li>Requirements → real solutions</li><li>Vibe coding with AI</li><li>Responsible AI, human in the loop</li></ul>
+      </div>
+    </div>
+    <h2 class="sec">How these apps are made</h2>
+    <div class="note">Each app is designed by a person and built with AI, with a human in the loop at every step: the requirements, the testing and every decision. AI does the heavy lifting; a person checks the work.</div>
+    <h2 class="sec">What Thistlelight stands for</h2>
+    <div class="grid">
+      <div class="card"><h3 style="margin:0 0 4px;font-size:19px">Free and simple</h3><p style="margin:0;color:var(--muted)">No paywalls and no clutter. Open it and get on with it.</p></div>
+      <div class="card"><h3 style="margin:0 0 4px;font-size:19px">Check before you act</h3><p style="margin:0;color:var(--muted)">Tools that help you look before you leap, using official sources where they exist.</p></div>
+      <div class="card"><h3 style="margin:0 0 4px;font-size:19px">Your data stays yours</h3><p style="margin:0;color:var(--muted)">Nothing is sold, and the web apps save only on your own device.</p></div>
+    </div>
+  </section>
+
+  <!-- GUIDE -->
+  <section class="page guide" id="p-guide" data-title="How to Guide">
+    <button class="back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
+    <h1>How to Guide</h1>
+    <p class="lead">Everything you need to find your way around Thistlelight.</p>
+    <h3>Getting around</h3>
+    <p>Use the side menu to move between pages. On a phone, tap <b>Menu</b> at the top left to open it. The <b>Back</b> button takes you to the page you came from.</p>
+    <h3>What each page does</h3>
+    <ul>
+      <li><b>Home</b>: quick links, the newest app and the newest download.</li>
+      <li><b>Apps</b>: every Thistlelight app. Use the filters to see apps that open for everyone, or apps that open in Claude.</li>
+      <li><b>Free Downloads</b>: PDFs and templates to save and keep.</li>
+      <li><b>Prompt Bank</b>: prompt packs to download and use with an AI assistant.</li>
+      <li><b>About</b>: who builds Thistlelight and how.</li>
+      <li><b>Settings</b>: change the colour theme.</li>
+    </ul>
+    <h3>Questions</h3>
+    <details><summary>Do I need to sign up?</summary><p>No. The apps marked "Open to everyone" and all downloads work without signing up. Apps marked "Opens in Claude" use a free Claude account for their AI help and to save your work.</p></details>
+    <details><summary>Where does a download go?</summary><p>On a phone it usually goes to your Files or Downloads app. On a laptop, check your Downloads folder.</p></details>
+    <details><summary>Is it really free?</summary><p>Yes. Everything on this site is free to use.</p></details>
+    <details><summary>Can I share a page?</summary><p>Yes. Each page has its own link, for example <b>thistlelight.github.io/#/downloads</b>. Copy it from your browser's address bar.</p></details>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="page" id="p-settings" data-title="Settings">
+    <button class="back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
+    <h1>Settings</h1>
+    <p class="lead">Your choice is saved on this device.</p>
+    <h2 class="sec" style="margin-top:10px">Theme</h2>
+    <div class="themes" id="themes"></div>
+    <h2 class="sec">About this site</h2>
+    <div class="card"><b>Thistlelight</b> · version 2.0 · December 2026<br><span style="color:var(--muted)">Need help? See the <a href="#/guide">How to Guide</a>.</span></div>
+  </section>
+
+  <footer><p>For learning and information only. Nothing here is legal, immigration or financial advice. AI answers can be wrong, so check anything important. Thistlelight is independent and isn’t affiliated with, endorsed by or in partnership with gov.uk, the Home Office or any other organisation. Always check official sources before you act.</p></footer>
 </main>
-<footer>
-  <p>For learning and information only. Nothing here is legal, immigration or financial advice. AI answers can be wrong, so check anything important. Thistlelight is independent and isn’t affiliated with, endorsed by or in partnership with gov.uk, the Home Office or any other organisation. Always check official sources before you act.</p>
-</footer>
+
+<script>
+/* ============ EDIT HERE: the lists that fill the pages ============ */
+/* type: "web" = opens for everyone; "claude" = opens in Claude. Leave url empty for "Coming soon". */
+const APPS=[
+  {name:"SponsorScope UK",tag:"Check before you apply.",type:"web",url:"/sponsorscope/",color:"#4a1121",icon:"check",
+   desc:"Search the official UK register of licensed visa sponsors. See each employer’s rating and visa routes, check a whole list at once, and keep a shortlist. Updated every working day."},
+  {name:"JobPilot UK",tag:"Your job search co-pilot.",type:"claude",url:"https://claude.ai/artifact/CbxBVqdQf3XfkQ6w4CyQbH",color:"#123a5c",icon:"plane",
+   desc:"An AI helper for your UK job search. Save your searches, turn a job’s requirements into a checklist, and see your strengths for each role."},
+  {name:"BA Sprint Quest",tag:"Level up your BA skills.",type:"claude",url:"https://claude.ai/artifact/AZGAhjeZyvhSzEj2e5izoc",color:"#1f5a3a",icon:"flag",
+   desc:"Practise business analysis and product owner skills with real-world scenario questions, an AI helper and a leaderboard."},
+  {name:"ShelfWise",tag:"Smart stock for small shops.",type:"claude",url:"",color:"#7a4a10",icon:"box",
+   desc:"Stock-taking for small shops, with an AI co-pilot that suggests what to reorder and a person who approves every change."},
+  {name:"BrainBox",tag:"Everything only you know, written down.",type:"claude",url:"",color:"#4b2a6b",icon:"brain",
+   desc:"Helps business owners get their know-how out of their head and into a business guide, customer Q&A and content ideas."},
+  {name:"SkillForge",tag:"Plan it. Learn it. Prove it.",type:"claude",url:"",color:"#7a2232",icon:"book",
+   desc:"Build a learning plan with an AI guide, track your courses and keep a record of what you know."}
+];
+/* Free downloads. Put the PDF in the "downloads" folder, then add a line like:
+   {title:"UK CV Checklist",desc:"A one-page checklist…",file:"downloads/uk-cv-checklist.pdf",size:"320 KB",added:"Dec 2026"} */
+const DOWNLOADS=[];
+/* Prompt packs, same format as downloads. */
+const PROMPTS=[];
+/* ================================================================= */
+
+const ICONS={
+  check:'<circle cx="16" cy="16" r="13" fill="none" stroke="#e2c169" stroke-width="2.5"/><path d="M11 16.5l3.3 3.3L21.5 12" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  plane:'<path d="M4 15.5 27 6l-6 20-6.5-6.5L4 15.5Z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M14.5 19.5 27 6" stroke="#e8b94a" stroke-width="2.4" stroke-linecap="round"/>',
+  flag:'<path d="M8 28V5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M8 6h16l-4 5 4 5H8" fill="#e8b94a" stroke="#e8b94a" stroke-width="1.5" stroke-linejoin="round"/>',
+  box:'<path d="M5 10 16 5l11 5v12l-11 5-11-5z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M5 10l11 5 11-5M16 15v12" fill="none" stroke="#e8b94a" stroke-width="2.2" stroke-linejoin="round"/>',
+  brain:'<path d="M16 7c-3-3-9-1-9 4-3 1-3 6 0 7 0 4 5 6 9 3 4 3 9 1 9-3 3-1 3-6 0-7 0-5-6-7-9-4z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 7v14" stroke="#e8b94a" stroke-width="2.2" stroke-linecap="round"/>',
+  book:'<path d="M5 7c4-1.5 8-1.5 11 1 3-2.5 7-2.5 11-1v18c-4-1.5-8-1.5-11 1-3-2.5-7-2.5-11-1z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 8v18" stroke="#e8b94a" stroke-width="2.2"/>'
+};
+const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+const DLICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function appCard(a){
+  const live=!!a.url, ext=a.type==="claude";
+  const badge=!live?"Coming soon":ext?"Opens in Claude · free account for AI and saving":"Free · no sign-in";
+  const btn=live?`<a class="btn" href="${esc(a.url)}"${ext?' target="_blank" rel="noopener"':''}>Open ${esc(a.name)} ${ARROW}</a>`:`<span class="btn ghost">Coming soon</span>`;
+  return `<div class="card app" data-type="${a.type}"><span class="icon" style="background:${a.color}"><svg viewBox="0 0 32 32" aria-hidden="true">${ICONS[a.icon]||ICONS.check}</svg></span>
+  <div><h3>${esc(a.name)}</h3><span class="tag">${esc(a.tag)}</span><p>${esc(a.desc)}</p></div>
+  <div class="foot"><span class="badge">${badge}</span>${btn}</div></div>`;
+}
+function dlCard(d){
+  return `<div class="card dl"><span class="pdf">PDF</span><div><h3>${esc(d.title)}</h3><p>${esc(d.desc)}</p></div>
+  <div class="foot"><a class="btn" href="${esc(d.file)}" download>${DLICON} Download</a><span class="badge">${esc([d.size,d.added].filter(Boolean).join(" · "))||"Free"}</span></div></div>`;
+}
+function emptyBox(title,text){
+  return `<div class="empty" style="grid-column:1/-1">${DLICON}<h3>${title}</h3><p>${text}</p></div>`;
+}
+let filter="all";
+function renderApps(){
+  document.getElementById("appList").innerHTML=APPS.filter(a=>filter==="all"||a.type===filter).map(appCard).join("");
+}
+function renderAll(){
+  renderApps();
+  document.getElementById("dlList").innerHTML=DOWNLOADS.length?DOWNLOADS.map(dlCard).join(""):emptyBox("First free download coming soon","Guides and templates will appear here. Check back soon.");
+  document.getElementById("prList").innerHTML=PROMPTS.length?PROMPTS.map(dlCard).join(""):emptyBox("The prompt pack is on its way","A downloadable pack of ready-made prompts will appear here soon.");
+  document.getElementById("homeApp").innerHTML=appCard(APPS[0]);
+  const latest=DOWNLOADS[DOWNLOADS.length-1]||PROMPTS[PROMPTS.length-1];
+  document.getElementById("homeDl").innerHTML=latest?dlCard(latest):emptyBox("Coming soon","The first free download will appear here.");
+}
+document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{
+  filter=c.dataset.f;document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===c));renderApps();
+}));
+
+/* Themes */
+const THEMES=[["auto","Auto",["#faf7fc","#130d18","#9b6bbf"]],["light","Light",["#faf7fc","#3b1f4f","#9b6bbf"]],["dark","Dark",["#130d18","#c58fe6","#e8b94a"]],
+  ["ocean","Ocean",["#f3f8fb","#0f4c6e","#2a86b5"]],["forest","Forest",["#f4f8f3","#1f5a3a","#3f8f5f"]],["sunset","Sunset",["#fdf6f1","#9a3b1e","#d0683c"]]];
+const mq=matchMedia("(prefers-color-scheme: dark)");
+function getTheme(){try{return localStorage.getItem("tl-theme")||"auto"}catch(e){return "auto"}}
+function applyTheme(t){
+  const real=t==="auto"?(mq.matches?"dark":"light"):t;
+  if(real==="light")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",real);
+  document.querySelectorAll(".theme").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));
+}
+document.getElementById("themes").innerHTML=THEMES.map(([k,n,c])=>`<button class="theme" data-t="${k}"><i>${c.map(x=>`<b style="background:${x}"></b>`).join("")}</i>${n}</button>`).join("");
+document.querySelectorAll(".theme").forEach(b=>b.addEventListener("click",()=>{try{localStorage.setItem("tl-theme",b.dataset.t)}catch(e){}applyTheme(b.dataset.t)}));
+mq.addEventListener?.("change",()=>{if(getTheme()==="auto")applyTheme("auto")});
+applyTheme(getTheme());
+
+/* Pages, menu and Back */
+const PAGES=["home","apps","downloads","prompts","about","guide","settings"];
+const trail=[];
+function current(){const h=location.hash.replace(/^#\/?/,"");return PAGES.includes(h)?h:"home"}
+function show(){
+  const p=current();
+  if(trail[trail.length-1]!==p)trail.push(p);
+  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));
+  document.querySelectorAll("#nav a").forEach(a=>{if(a.dataset.p===p)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  const title=document.getElementById("p-"+p).dataset.title;
+  document.getElementById("topTitle").textContent=title;
+  document.title=(p==="home"?"Thistlelight · Small, free apps that help you check before you act":title+" · Thistlelight");
+  document.getElementById("topBack").hidden=p==="home";
+  closeMenu();window.scrollTo(0,0);
+}
+function goBack(){
+  trail.pop();const prev=trail.pop()||"home";location.hash="#/"+prev;
+}
+document.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",goBack));
+document.getElementById("topBack").addEventListener("click",goBack);
+const menuBtn=document.getElementById("menuBtn");
+function closeMenu(){document.body.classList.remove("menu");menuBtn.setAttribute("aria-expanded","false")}
+menuBtn.addEventListener("click",()=>{const o=document.body.classList.toggle("menu");menuBtn.setAttribute("aria-expanded",o)});
+document.getElementById("scrim").addEventListener("click",closeMenu);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
+window.addEventListener("hashchange",show);
+
+renderAll();show();
+</script>
 </body>
 </html>
